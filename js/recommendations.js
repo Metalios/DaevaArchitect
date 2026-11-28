@@ -27,9 +27,9 @@ const BUILD_ADVICE={
   pvp:{core:['Ambush','Shadowstrike','Quick Slice','Insignia Explosion','Heart Gore','Savage Roar'],support:['Determination','Revitalization Contract','Defense Break','Apply Poison'],stigmas:['Evasion Contract','Smoke Bomb','Swift Contract','Illusive Clone'],stigmaPriority:['Evasion Contract','Smoke Bomb','Swift Contract','Illusive Clone'],why:'Prioritize positional engagement, control/escape and short burst windows rather than static dummy DPS.'}
  },
  ranger:{
-  party:{core:['Deadshot','Gale Arrow','Drill Dart','Snipe','Tempest Shot','Burst Arrow'],support:["Hunter's Resolve",'Concentrated Fire','Focused Eye',"Hunter's Soul"],stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow'],stigmaPriority:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow'],why:'Build around long-range sustained damage and the Vaizel/Bow buff windows.'},
-  solo:{core:['Snipe','Deadshot','Gale Arrow','Drill Dart','Snare Shot','Tempest Shot'],support:["Hunter's Resolve",'Focused Eye','Vigilant Eye','Wind Vigor'],stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Explosive Arrow'],stigmaPriority:["Vaizel's Authority",'Bow of Blessing','Explosive Arrow','Supporting Fire'],why:'Keep high-value ranged skills while allowing more mobile and multi-target solo play.'},
-  pvp:{core:['Snare Shot','Drill Dart','Gale Arrow','Deadshot','Suppressing Arrow','Snipe'],support:['Wind Vigor','Unyielding Resolve','Vigilant Eye',"Hunter's Soul"],stigmas:["Vaizel's Authority","Mother Nature's Breath",'Ensnaring Trap','Stealth'],stigmaPriority:["Mother Nature's Breath",'Ensnaring Trap','Stealth',"Vaizel's Authority"],why:'Trade some PvE output for range control and movement; situational PvP guide consensus.'}
+  party:{core:['Marking Shot','Deadshot','Snipe','Gale Arrow','Drill Dart','Tempest Shot','Burst Arrow'],support:["Hunter's Resolve",'Concentrated Fire','Focused Eye',"Hunter's Soul"],stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],stigmaPriority:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],why:'November 25 Global five-slot Ranger baseline. Align Marking Shot Precision, charged Deadshot and active Vaizel/Bow buffs; Griffon and Explosive are the fifth-slot damage engine.'},
+  solo:{core:['Marking Shot','Deadshot','Snipe','Gale Arrow','Drill Dart','Tempest Shot','Snare Shot'],support:["Hunter's Resolve",'Focused Eye','Vigilant Eye','Wind Vigor'],stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],stigmaPriority:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],why:'November 25 Global five-slot Ranger baseline. Keep high-value Nightmare damage while manually timing charged Deadshot; swap the fifth slot to Mother Nature’s Breath when survival is required.'},
+  pvp:{core:['Marking Shot','Deadshot','Snare Shot','Gale Arrow','Suppressing Arrow','Snipe','Drill Dart'],support:['Wind Vigor','Unyielding Resolve','Vigilant Eye',"Hunter's Soul"],stigmas:["Vaizel's Authority",'Bow of Blessing',"Mother Nature's Breath",'Sealing Arrow','Ensnaring Trap'],stigmaPriority:["Vaizel's Authority",'Bow of Blessing',"Mother Nature's Breath",'Sealing Arrow','Ensnaring Trap'],why:'November 25 Global five-slot Ranger baseline. Preserve Marking Shot Precision, manually timed Seal/Root and defensive escape. Fifth slot depends on enemy class and PvP venue.'}
  },
  sorcerer:{
   party:{core:['Hellfire','Firestorm','Wish of Concentration','Blaze','Flame Arrow',"Winter's Shackles"],support:['Fire Mark','Grace of Enhancement','Absorb Essence','Robe of Flame'],stigmas:['Element Enhancement','Delayed Explosion','Fire Wall','Cold Storm'],stigmaPriority:['Element Enhancement','Delayed Explosion','Fire Wall','Cold Storm'],why:'Prioritize Hellfire burst, Firestorm and elemental-buff uptime; Delayed Explosion amplifies the damage window.'},
@@ -193,12 +193,7 @@ const PVP_VARIANTS={
  },
  "ranger": {
   "pvp-arena": {
-   "stigmas": [
-    "Sealing Arrow",
-    "Ensnaring Trap",
-    "Mother Nature's Breath",
-    "Bow of Blessing"
-   ],
+   "stigmas": ["Sealing Arrow","Ensnaring Trap","Mother Nature's Breath","Bow of Blessing","Vaizel's Authority"],
    "lead": [
     "Snare Shot",
     "Suppressing Arrow",
@@ -212,12 +207,7 @@ const PVP_VARIANTS={
    "why": "Arena of Solitude (1v1): force distance with Seal, trap and slows; time Bow burst around an opponent's CC break and preserve Mother Nature's Breath against counterpressure."
   },
   "pvp-abyss-solo": {
-   "stigmas": [
-    "Stealth",
-    "Sealing Arrow",
-    "Mother Nature's Breath",
-    "Explosive Arrow"
-   ],
+   "stigmas": ["Stealth","Sealing Arrow","Mother Nature's Breath","Explosive Arrow","Vaizel's Authority"],
    "lead": [
     "Snipe",
     "Snare Shot",
@@ -230,12 +220,7 @@ const PVP_VARIANTS={
    "why": "Solo Abyss: scout from stealth, strike at range, root/Seal pursuers and keep a defensive escape window. Stealth cannot be used in combat without its level-15 perk."
   },
   "pvp-abyss-group": {
-   "stigmas": [
-    "Arrow Storm",
-    "Sealing Arrow",
-    "Vaizel's Authority",
-    "Mother Nature's Breath"
-   ],
+   "stigmas": ["Arrow Storm","Sealing Arrow","Vaizel's Authority","Mother Nature's Breath","Bow of Blessing"],
    "lead": [
     "Suppressing Arrow",
     "Gale Arrow",

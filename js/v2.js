@@ -310,10 +310,10 @@ function skillsView(m){
  $('v2-master-restore').disabled=!a.manualMastery||!Object.values(a.manualMastery).some(n=>Number(n)>1);
 }
 function stigmasView(m){
- const slots=isLeveling()?levelReward().slots:4,load=activeStigmas(),names=Object.keys(STIGMAS[state.class]),
+ const slots=isLeveling()?levelReward().slots:GLOBAL_STIGMA_SLOTS,load=activeStigmas(),names=Object.keys(STIGMAS[state.class]),
        advised=typeof adviceFor==='function'?adviceFor(state.class,account().context,account().pveObjective):null;
- $('v2-stigma-list').innerHTML=[0,1,2,3].map(i=>{
-  if(i>=slots)return `<div class="v2-stigma-card locked"><span class="v2-stigma-locked-art">🔒</span><strong>Slot ${i+1}</strong><small>Opens at Lv ${[22,27,32,37][i]}</small></div>`;
+ $('v2-stigma-list').innerHTML=Array.from({length:GLOBAL_STIGMA_SLOTS},(_,i)=>{
+  if(i>=slots)return `<div class="v2-stigma-card locked"><span class="v2-stigma-locked-art">🔒</span><strong>Slot ${i+1}</strong><small>Opens at Lv ${STIGMA_SLOT_UNLOCKS[i]}</small></div>`;
   const name=load[i],level=m.stigma.levels[name]||0;
   return `<button type="button" data-v2-open-stigma="${i}" class="v2-stigma-card ${stigmaSlotOpen===i?'chosen':''}" aria-expanded="${stigmaSlotOpen===i}" aria-controls="v2-stigma-panel">
     ${name?gameSkillIconMarkup(state.class,name,'v2-stigma-art'):'<span class="v2-stigma-art">+</span>'}<strong>${name?esc(name):'Empty Stigma slot'}</strong><small>${name?'Lv '+level+' / 20':'Choose a Stigma'}</small>
@@ -321,7 +321,7 @@ function stigmasView(m){
    </button>`;
  }).join('');
  $('stigma-heading').textContent='Stigma loadout';
- $('v2-stigma-status').textContent=`${slots}/4 slots · ${m.stigma.spent}/${budget('stigma')} planned`;
+ $('v2-stigma-status').textContent=`${slots}/${GLOBAL_STIGMA_SLOTS} slots · ${m.stigma.spent}/${budget('stigma')} planned`;
  $('v2-stigma-remaining').textContent=`${Math.max(0,budget('stigma')-m.stigma.spent)} points unspent`;
  $('v2-stigma-reset').disabled=activeStigmas().every(name=>!name)&&!Object.values(account().manualStigma||{}).some(Number);
  const panel=$('v2-stigma-panel');
@@ -342,7 +342,7 @@ function stigmasView(m){
      </div>
      <p class="v2-stigma-base">${esc(stigma?.base||'Check Global client tooltip for this Stigma effect.')}</p>
      <div class="v2-stigma-milestones">${[5,10,15,20].map(rank=>`<div class="${lv>=rank?'on':''}"><b>Lv ${rank} ${lv>=rank?'✓':''}</b><span>${esc(perks[rank]||'No verified effect text')}</span></div>`).join('')}</div>
-     <div class="v2-flyout-subhead"><b>Change equipped Stigma</b><small>13 catalog choices · duplicates are swapped</small></div>
+     <div class="v2-flyout-subhead"><b>Change equipped Stigma</b><small>${names.length} catalog choices · duplicates are swapped</small></div>
      <div class="v2-stigma-picker">${names.map(name=>{
        const idx=used.get(name),isCurrent=name===selected,inOther=idx!==undefined&&!isCurrent;
        const desc=STIGMAS[state.class][name]?.base||'';
@@ -635,7 +635,7 @@ function bind(){
   a.manualStigma ||= {...m.stigma.levels};a.manualStigma[name]=rank;
   message='Adjusted '+name+' to Stigma rank '+rank+'.';render();
  });
- $('v2-stigma-reset').addEventListener('click',()=>{account().manualStigma={};account().customStigmas=[null,null,null,null];account().buildMode='custom';stigmaSlotOpen=-1;render()});
+ $('v2-stigma-reset').addEventListener('click',()=>{account().manualStigma={};account().customStigmas=Array(GLOBAL_STIGMA_SLOTS).fill(null);account().buildMode='custom';stigmaSlotOpen=-1;render()});
  $('v2-board-toggle').addEventListener('click',()=>{
  const entry=nodeMap().get(state.node);if(!entry||!entry.node[5]){message='Select a purchasable node first.';sync(model());return}
  if(!boardOpen(entry.board)){message='This board is not unlocked.';sync(model());return}

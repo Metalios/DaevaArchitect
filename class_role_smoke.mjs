@@ -1,6 +1,7 @@
 import {useLegacyRecommendations} from './legacy_recommendation_test_setup.mjs';
 // Browser integration: class-aware role goals actually change the displayed
-// four Stigmas, Mastery emphasis, and the active role objective.
+// equipped Stigmas (including an empty fifth Global slot), Mastery emphasis,
+// and the active role objective.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import path from 'node:path';
@@ -50,7 +51,8 @@ try{
   return {balanced,healer,debuff,solo};
  });
  assert.deepEqual(Array.from(result.healer.stigmas),
-   ['Light of Protection','Absolution',"Yustiel's Power",'Benevolence']);
+   ['Light of Protection','Absolution',"Yustiel's Power",'Benevolence',null],
+   'Legacy four-skill Cleric healing preset must preserve its ordered choices and leave fifth slot editable');
  assert(result.healer.advice.includes('Radiant Recovery'));
  assert(result.healer.text.includes('Selected class role'));
  assert.equal(result.healer.selected,'healing');

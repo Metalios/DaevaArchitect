@@ -65,7 +65,7 @@ function beginBlankBuild() {
   const a=account();
   a.buildMode='custom';a.boardMode='custom';
   a.manualMastery={};a.manualStigma={};
-  a.customStigmas=[null,null,null,null];
+  a.customStigmas=Array(GLOBAL_STIGMA_SLOTS).fill(null);
   a.customSpecialties={};a.customMacros={};
   a.customNodes=[];a.customAzphelNodes=[];a.customArielNodes=[];
   a.recommendedRouteSnapshot=null;

@@ -274,10 +274,11 @@ function update(m){
  const active=catalog.slice(0,12).sort((p,q)=>{let l=core.indexOf(p.name),r=core.indexOf(q.name);return (l<0?99:l)-(r<0?99:r);});
  $('v6-active').innerHTML=skillMarkup(active.slice(0,8),m);
  $('v6-passive').innerHTML=skillMarkup(catalog.slice(12,18),m);
- const stigmaNames=activeStigmas(),slots=isLeveling()?levelReward().slots:4;
- $('v6-stigma').innerHTML=Array.from({length:4},(_,i)=>{
+ const stigmaNames=activeStigmas(),slots=isLeveling()?levelReward().slots:GLOBAL_STIGMA_SLOTS;
+ $('v6-stigma').innerHTML=Array.from({length:GLOBAL_STIGMA_SLOTS},(_,i)=>{
   if(i>=slots)return '<div class="v6-stigma-tile locked"><span>🔒</span><small>Locked</small></div>';
-  const name=stigmaNames[i],rank=m.stigma.levels[name]||0;
+  const name=stigmaNames[i];if(!name)return '<button type="button" data-v5-view="stigma" class="v6-stigma-tile" title="Choose a Stigma"><span class="v6-ability-icon">+</span><strong>Empty slot</strong><small>Choose Stigma</small></button>';
+  const rank=m.stigma.levels[name]||0;
   return '<button type="button" data-v5-view="stigma" class="v6-stigma-tile" title="'+esc(name)+'">'+
    gameSkillIconMarkup(state.class,name,'v6-ability-icon')+
    '<strong>'+esc(name)+'</strong><small>Lv '+rank+'</small></button>';

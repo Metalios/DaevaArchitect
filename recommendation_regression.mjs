@@ -34,7 +34,7 @@ for(const cls of classes){
  for(const [name,rank] of policy.stigma)assert(stigmaSet.has(name)&&[5,10,15,20].includes(rank),cls+': invalid Stigma '+name);
  for(const mode of ['solo','party','pvp']){
   const advice=p.adviceFor(cls,mode);
-  assert(advice&&advice.stigmas.length===4,cls+' '+mode+': missing actual advice');
+  assert(advice&&[4,5].includes(advice.stigmas.length),cls+' '+mode+': expected four or five Global Stigmas');
   for(const name of [...advice.core,...advice.support])assert(known.has(name),cls+' '+mode+': unknown mastery '+name);
   const early=p.progressionMasteryStages(cls,mode,11,true,advice,unlocks[cls],names,(_,wanted)=>wanted);
   const finish=p.progressionMasteryStages(cls,mode,45,false,advice,unlocks[cls],names,(_,wanted)=>wanted);

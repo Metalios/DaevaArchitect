@@ -73,9 +73,9 @@ const PROFILES = {
   },
   ranger: {
     name:'Ranger', role:'Ranged damage', kind:'dps',
-    summary:'Keep Marking Shot Precision active, fully charge Deadshot, and run two condition-safe damage stacks.',
-    stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow'],
-    swap:'Explosive Arrow for packs; Mother Nature’s Breath for recovery.',
+    summary:'Global five-slot Ranger: Marking Shot Precision, manually charged Deadshot and five timed Stigmas for sustained or burst encounters.',
+    stigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],
+    swap:'Explosive Arrow is the fifth PvE Stigma; swap it for Mother Nature’s Breath when survival outweighs clear speed.',
     rule:'Use Marking Shot for Precision, fully charge Deadshot manually, and keep Snipe + E/Q macro running during safe attacks.',
     opener:['Activate learned offensive Stigmas for a tough pull.','Use Marking Shot to gain Precision, then fully charge Deadshot when safe.','Maintain Snipe plus the E/Q macro; Q applies Snare before Slow-dependent damage.'],
     loop:['Hold Snipe with the E/Q macro when safe; Tempest Shot fills cooldown gaps.','Refresh Precision using Marking Shot and fully charge Deadshot in safe windows.','Use Arrow Scattershot manually on stagger; release macro when movement or charge timing requires it.'],
@@ -93,8 +93,8 @@ const PROFILES = {
       [["Vaizel's Authority"],'Activate before burst','buff'],
       [['Bow of Blessing'],'Activate before the pull','buff'],
       [['Supporting Fire'],'Activate before the pull','buff'],
-      [['Explosion Trap'],'Use for packs','utility'],
-      [['Suppressing Arrow'],'Manual control when needed','utility']
+      [['Explosive Arrow'],'Use after Snare when Slow/Root applies; otherwise manual AoE','attack'],
+      [['Griffon Arrow'],'Apply Crimson Flames, aim during safe uptime','attack']
     ],
     hotbarNote:'Keep Deadshot separate from the macro so you can complete the charge under Precision.',
   },

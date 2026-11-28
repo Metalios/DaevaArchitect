@@ -347,15 +347,16 @@ const JointProgression = (()=>{
     return route;
   }
   /**
-   * Conservative four-slot Global Stigma comparison. Full real-score search
+   * Conservative four- or five-slot Global Stigma comparison. Full real-score search
    * is limited by incomplete damage and animation evidence; avoid altering a
    * research-grounded default on a tiny or ambiguous proxy-score gain.
    */
   function chooseStigmaLoadout({baseline,candidates=[],isKnown,rankPlan,score,
       minimumImprovement=.12}){
-    if(!Array.isArray(baseline)||baseline.length!==4)
-      throw Error('Global Stigma candidates require four equipped slots');
-    const legal=names=>Array.isArray(names)&&names.length===4&&
+    if(!Array.isArray(baseline)||baseline.length<4||baseline.length>5)
+      throw Error('Global Stigma candidates require four or five equipped slots');
+    const slots=baseline.length;
+    const legal=names=>Array.isArray(names)&&names.length===slots&&
       new Set(names).size===4&&names.every(name=>
         typeof name==='string'&&isKnown(name));
     if(!legal(baseline))throw Error('Baseline equipped Stigmas are not legal');
