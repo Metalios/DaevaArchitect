@@ -30,9 +30,11 @@ const RangerGlobalPolicy=(()=>{
  function stages(equipped,context='party',objective='performance'){
    const selected=[...new Set(equipped.filter(Boolean))];
    const pvp=context.startsWith('pvp'),survival=objective==='survivability';
-   // At a fresh Lv45 budget, favor first (5-point) breakpoints across the five
-   // equipped skills over blindly spending 20 points on a single Stigma. The
-   // Stage calculator enforces the actual 1/2/4/8 per-rank costs.
+   // At the fresh-45 30-point budget, unlock each equipped Stigma at Lv1
+   // before pushing one high-impact Lv10 perk. Upgrading all five to Lv5
+   // first costs 25 points and prevents any Lv10 perk (next ranks cost 2).
+   // A legal full-spend five-slot target is 10/5/5/4/1 = 30 points.
+   // Later milestones use the actual 1/2/4/8 per-rank cost function.
    const order=(!pvp?
      ["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow',"Mother Nature's Breath"]:
      ['Bow of Blessing',"Vaizel's Authority",'Sealing Arrow',"Mother Nature's Breath",'Ensnaring Trap',
@@ -40,7 +42,13 @@ const RangerGlobalPolicy=(()=>{
      .filter(name=>selected.includes(name));
    const remaining=selected.filter(name=>!order.includes(name));
    const names=[...order,...remaining];
-   const rows=names.map(name=>[name,5]);
+   const starter=names.includes('Bow of Blessing')?'Bow of Blessing':names[0];
+   const rows=names.map(name=>[name,1]);
+   // A 10-rank purchase costs 15 shards. Starting each of five equipped
+   // skills at Lv1 avoids unusable fifth-slot recommendations and reserves
+   // the remaining budget for the best affordable first perk.
+   if(starter)rows.push([starter,10]);
+   for(const name of names)if(name!==starter)rows.push([name,5]);
    const up=(name,rank)=>{if(selected.includes(name))rows.push([name,rank]);};
    if(!pvp){
      up('Bow of Blessing',10);up('Supporting Fire',10);up("Vaizel's Authority",10);
