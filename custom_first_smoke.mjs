@@ -24,12 +24,12 @@ try {
     a.mastery=300;a.stigma=90;a.crystals=230;a.azphel=30;
     a.context='pvp-arena';a.pvpOpponent='sorcerer';
     a.manualMastery={'Deadshot':8};
-    a.customStigmas=['Bow of Blessing',null,null,null];
+    a.customStigmas=['Bow of Blessing',null,null,null,null];
     a.manualStigma={'Bow of Blessing':5};
     const before=JSON.stringify(a);
     const plan=previewRecommendedBuild();
     if(JSON.stringify(a)!==before)problems.push('Preview modified custom account');
-    if(plan.stigmas.length!==4||plan.customNodes.length<1)
+    if(plan.stigmas.length!==5||plan.customNodes.length<1)
       problems.push('Recommendation preview incomplete');
     applyRecommendedBuild();
     const applied=account(),rank=applied.manualMastery.Deadshot;
