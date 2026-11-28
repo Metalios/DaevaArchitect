@@ -70,100 +70,6 @@ const RangerGlobalPolicy=(()=>{
    for(const name of names)for(const rank of [10,15,20])up(name,rank);
    return rows;
  }
- // Comparative Daevanion-node model, grounded in the Global 4-board
- // Ranger routes published by Whelps and the independent class guides.
- // This is NOT an exact server DPS or Combat Power calculation.
- const BOARD_SKILL_WEIGHTS=Object.freeze({
-   'Focused Eye':19,"Hunter's Resolve":16,"Hunter's Soul":11,
-   Deadshot:15,Snipe:14,'Drill Dart':13,'Gale Arrow':13,
-   'Tempest Shot':14,'Burst Arrow':9,'Marking Shot':8,'Snare Shot':7,
-   'Concentrated Fire':5,'Vigilant Eye':4,'Rooting Eye':3
- });
- const BOARD_STAT_WEIGHTS=Object.freeze({
-   CombatSpeed:7,CoolTimeDecrease:7,AmplifyAllDamage:9,
-   AmplifyCriticalDamage:8,AdditionalHitRate:8,
-   FixingDamage:.75,Critical:.40,HPMax:.015,
-   DecreaseDamage:2.5,DecreaseCriticalDamage:2.3,
-   Defense:.018,CriticalResist:.05,MPMax:.002,
-   AdditionalHitResistRate:2.0
- });
- const BOARD_SPECIALTY_GATES=Object.freeze({
-   Deadshot:[8,12,16,20],Snipe:[8,12,16,20],
-   'Gale Arrow':[8,12,16,20],'Drill Dart':[8,12,16,20],
-   'Tempest Shot':[8,12,16,20],'Burst Arrow':[8,12,16,20],
-   'Marking Shot':[8,12,16,20],'Snare Shot':[8,12,16,20]
- });
- /**
-  * Grade ACTUAL purchased nodes, not merely their raw board graphic tier.
-  * Percent-based stats use client metadata divisors. Flat HP, attack and
-  * crit use separate transparent heuristic scale factors so HP +100 and
-  * damage boost +1.5% cannot be compared as raw 100 versus 150.
-  * Skill gains saturate at the effective level cap after Mastery/gear.
-  * At each objective the same scorer grades seed paths, later purchased
-  * connected nodes and final candidates; no speculative class-DPS tie break.
-  */
- const BOARD_NODE_INDEX=new WeakMap();
- function scoreBoard(classData,selected,mastery={},gear={},context='party',objective='performance'){
-   const chosen=new Set(selected||[]),skills={},stats={};
-   // Cache node lookups once per class-data object. Repeated board-candidate
-   // scoring otherwise scans all ~376 Ranger tiles for EVERY eligible
-   // frontier node, causing multi-second rerenders at larger crystal budgets.
-   let index=BOARD_NODE_INDEX.get(classData);
-   if(!index){
-     index=new Map(classData.boards.flatMap(b=>b.nodes.map(n=>[n[0],n])));
-     BOARD_NODE_INDEX.set(classData,index);
-   }
-   for(const id of chosen){
-     const n=index.get(id);
-     if(!n||!n[5])continue;
-     for(const [key,amount] of n[6]||[]){
-       const name=typeof key==='number'?classData.skills[key]?.name:null;
-       if(name)skills[name]=(skills[name]||0)+amount;
-       else if(typeof key==='string')stats[key]=(stats[key]||0)+amount;
-     }
-   }
-   const pvp=String(context).startsWith('pvp');
-   const survival=objective==='survivability'||objective==='control';
-   let score=0;
-   for(const [name,added] of Object.entries(skills)){
-     const before=Math.max(1,(Number(mastery[name])||1)+(Number(gear[name])||0));
-     const gained=Math.max(0,Math.min(Number(added)||0,20-before));
-     if(!gained)continue;
-     let weight=BOARD_SKILL_WEIGHTS[name]||1.5;
-     if(pvp){
-       if(['Snare Shot','Rooting Eye','Vigilant Eye','Defiance',
-         'Suppressing Arrow'].includes(name))weight*=2.2;
-       if(['Deadshot','Focused Eye','Snipe'].includes(name))weight*=.9;
-     }else if(survival){
-       if(['Vigilant Eye','Wind Vigor','Unyielding Resolve'].includes(name))weight*=3;
-       if(['Focused Eye',"Hunter's Resolve"].includes(name))weight*=.9;
-     }
-     score+=gained*weight;
-     for(const threshold of BOARD_SPECIALTY_GATES[name]||[]){
-       if(before<threshold&&before+gained>=threshold)
-         score+=weight*(threshold===16?1.3:threshold===12?1.05:.65);
-     }
-   }
-   for(const [key,amount] of Object.entries(stats)){
-     const meta=classData.stats[key],unit=meta?.pct?
-       Number(amount)/(meta?.div||100):Number(amount);
-     let weight=BOARD_STAT_WEIGHTS[key]||0.003;
-     if(pvp){
-       if(['HPMax','DecreaseDamage','DecreaseCriticalDamage','Defense',
-         'CriticalResist','AdditionalHitResistRate'].includes(key))
-         weight*=context==='pvp-abyss-group'?2.0:1.5;
-     }else if(survival){
-       if(['HPMax','DecreaseDamage','DecreaseCriticalDamage','Defense',
-         'CriticalResist'].includes(key))weight*=2.3;
-     }
-     if(objective==='burst'&&['CombatSpeed','AmplifyAllDamage',
-       'AmplifyCriticalDamage','AdditionalHitRate'].includes(key))weight*=1.3;
-     if(objective==='sustained'&&['CoolTimeDecrease','CombatSpeed',
-       'AdditionalHitRate'].includes(key))weight*=1.25;
-     score+=unit*weight;
-   }
-   return score;
- }
  function guidance(context='party',opponent='all'){
    if(context==='party')return 'Group PvE: maintain Marking Shot Precision, charge Deadshot manually, align Bow of Blessing with Vaizel when it is available, and use Griffon Crimson Flames with frequent attacks. Explosive Arrow is the fifth equipped Stigma.';
    if(context==='solo')return 'Solo Nightmare: retain the Marking Shot -> charged Deadshot burst window and reliable movement, use slow/Root setup only against susceptible targets, and swap Explosive to Mother Nature’s Breath when survival matters more than clear speed.';
@@ -171,6 +77,5 @@ const RangerGlobalPolicy=(()=>{
    return 'PvP: time Sealing Arrow, Snare and emergency defenses manually; keep at least one escape available. Choose the fifth Stigma for this matchup, not by PvE dummy DPS.';
  }
  return Object.freeze({PVESTIGMAS,VALID_MODES,recommended,stages,guidance,
-  scoreBoard,BOARD_SKILL_WEIGHTS,BOARD_STAT_WEIGHTS,
   GLOBAL_STIGMA_SLOTS:5,BOW_OF_BLESSING_CD:90,MARKING_SHOT_SPEC1_PERFECT_CHANCE:10});
 })();

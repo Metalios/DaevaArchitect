@@ -62,7 +62,6 @@ jobs:
           node leveling_rotation_audit.mjs
           node ranger_rotation_regression.mjs
           node ranger_nov25_regression.mjs
-          node ranger_board_regression.mjs
           node recommendations_audit.mjs
           node audit_leveling.mjs
           node verify.mjs
