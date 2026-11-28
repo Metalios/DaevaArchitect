@@ -85,8 +85,8 @@ try{
  for(const goal of goals){
   const item=results.cases[goal];
   assert.equal(item.objective,goal);
-  assert.equal(item.stigmas.length,4);
-  assert.equal(new Set(item.stigmas).size,4);
+  assert.equal(item.stigmas.length,5,'Five Stigma slots must exist at Global Lv45');
+  assert.equal(new Set(item.stigmas.filter(Boolean)).size,4,'Existing four Sorcerer skill choices must remain unique');
   assert(item.spent.mastery<=203&&item.spent.stigma<=30&&item.spent.board<=136,
    'Fresh45 Sorcerer overspent '+goal+': '+JSON.stringify(item.spent));
   assert(item.spent.mastery>=100,'Unspent Mastery despite affordable upgrades '+goal);
@@ -96,7 +96,7 @@ try{
  }
  const str=item=>JSON.stringify(item);
  assert.equal(new Set(goals.map(g=>str(results.cases[g].stigmas))).size,5,
-  'Solo paths are still reusing an identical four-Stigma bar');
+  'Solo paths are still reusing an identical Sorcerer Stigma bar');
  assert.equal(new Set(goals.map(g=>str(results.cases[g].mastery))).size,5,
   'Solo paths are still reusing an identical purchased Mastery allocation');
  const boardVariety=new Set(goals.map(g=>str(results.cases[g].board.slice(0,70)))).size;
@@ -131,7 +131,7 @@ try{
  assert(comparison&&Number.isFinite(comparison.variants.blaze.robustScore)&&
     Number.isFinite(comparison.variants.firestorm.robustScore),
     'Both Q priority candidates must be independently simulated');
- for(const name of results.visible.equippedStigmas)
+ for(const name of results.visible.equippedStigmas.filter(Boolean))
    assert(results.visible.hotbarNames.includes(name)||
           results.visible.macroSkills.includes(name),
     'Equipped Solo Nightmare Stigma missing from manual bar AND macro: '+name);
@@ -158,7 +158,8 @@ try{
  assert(/Nightmare/.test(results.visible.loadout));
  assert(/Nightmare bosses/.test(results.visible.steps));
  assert.deepEqual(Array.from(results.manuallyEquipped),
-  ['Element Enhancement','Delayed Explosion','Fire Wall','Cold Storm']);
+  ['Element Enhancement','Delayed Explosion','Fire Wall','Cold Storm',null],
+  'Manual four-Stigma Sorcerer preset must retain its choices with an empty fifth slot');
  assert.deepEqual(errors,[],'Browser runtime errors');
  console.log('Sorcerer Solo fresh45 endgame: all five actual builds have distinct Stigmas and Mastery; '+boardVariety+
   ' funded Daevanion route variants; Nightmare UI and manual override passed.');
