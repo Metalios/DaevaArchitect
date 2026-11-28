@@ -1136,10 +1136,15 @@ function model(){
     const gearRanks=equippedSkillLevelBonuses();
     // Board level unlocks are a real change of eligible path; a level
     // increase inside the same unlock band must not shuffle suggestions.
+    // Invalidate only old Ranger recommendations when the node model
+    // changes. Already-obtained physical tiles remain locked in the new
+    // connected route; custom player-built boards are never replaced.
+    const rangerBoardRevision=state.class==='ranger'&&typeof RangerGlobalPolicy!=='undefined'
+      ?'ranger-global-node-score-2026-11-28-v1':null;
     const contextKey=isLeveling()
-      ?JSON.stringify(['leveling-fresh45-kinah-safe-v1',state.class,a.context,a.pveObjective||'performance'])
+      ?JSON.stringify(['leveling-fresh45-kinah-safe-v1',state.class,a.context,a.pveObjective||'performance',rangerBoardRevision])
       :JSON.stringify([state.class,a.context,a.pvpOpponent||'all',BOARD_NAMES.filter(boardOpen),
-        sorcererCombatEligible()?'global-sorcerer-nightmare-goals-v4':state.class==='templar'&&a.context==='pvp-abyss-solo'?'templar-solo-effective-gear-arcana-v2':'objective-board-search-v3',a.pveObjective||'performance']);
+        sorcererCombatEligible()?'global-sorcerer-nightmare-goals-v4':state.class==='templar'&&a.context==='pvp-abyss-solo'?'templar-solo-effective-gear-arcana-v2':'objective-board-search-v3',a.pveObjective||'performance',rangerBoardRevision]);
     const snapshot=a.recommendedRouteSnapshot;
     // Prior to any real purchases, changes to the player's goal, mastery,
     // equipment or Stigmas should still influence the recommended route.
