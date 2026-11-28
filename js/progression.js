@@ -26,8 +26,8 @@ const PROGRESSION_PLANS={
  ranger:{
   leveling:['Snipe','Deadshot','Gale Arrow','Tempest Shot','Drill Dart'],
   endgame:['Deadshot','Gale Arrow','Snipe','Tempest Shot','Drill Dart','Burst Arrow'],
-  breakpoints:[['Deadshot',16],['Gale Arrow',16],['Snipe',16],['Tempest Shot',16]],
-  stigma:[["Vaizel's Authority",20],['Bow of Blessing',10],['Supporting Fire',10],['Griffon Arrow',5]]
+  breakpoints:[['Marking Shot',8],['Snipe',12],['Deadshot',16],['Gale Arrow',16],['Snipe',16],['Tempest Shot',16]],
+  stigma:[["Vaizel's Authority",5],['Bow of Blessing',5],['Supporting Fire',5],['Griffon Arrow',5],['Explosive Arrow',5],['Bow of Blessing',10],['Supporting Fire',10],["Vaizel's Authority",20]]
  },
  sorcerer:{
   leveling:['Flame Arrow','Firestorm','Blaze','Bittercold Wind','Hellfire','Wish of Concentration'],
@@ -296,7 +296,7 @@ function progressionNextBreakpoint(cls,mode,effectiveLevel,ownedCrystals,objecti
   ' remaining through Mastery, connected Daevanion nodes and recorded equipment). '+
   (ownedCrystals>=327?'Recheck the remaining route with your 327+ crystal budget.':'Keep recording earned and purchased Daevanion nodes.');
 }
-// Generate real manual hotbar slots from the FOUR equipped Global Stigmas,
+// Generate real manual hotbar slots from the equipped Global Stigmas,
 // not the generic Sorcerer preset. Skills already cast by a macro stack are
 // shown there instead. This prevents a selected ground Stigma from silently
 // vanishing when the moving-boss macro intentionally excludes it.
@@ -305,7 +305,7 @@ function sorcererPveManualHotbar(equippedStigmas=[],automaticSkills=[],available
  const known=available?new Set(available):null;
  const usable=name=>!known||known.has(name);
  const choices=[...new Set(equippedStigmas)].filter(name=>
-   usable(name)&&!auto.has(name)).slice(0,4);
+   usable(name)&&!auto.has(name)).slice(0,5);
  const stigmaCue=name=>{
    if(name==='Element Enhancement')return 'Damage buff — manual burst alignment';
    if(name==='Delayed Explosion')return 'Manual 4-second damage-amplification window before charged Hellfire';
@@ -440,7 +440,21 @@ function progressionRotationProfile(base,cls,mode,effectiveLevel,equippedStigmas
   p.stacks=p.stacks.map(stack=>stack.key==='Q'
    ?{...stack,skills:['Snare Shot',...(explosive?['Explosive Arrow']:[]),'Burst Arrow']}
    :stack);
-  p.rule='Marking Shot supplies Precision. E prioritizes Gale and Drill before Tempest; Q applies Snare before Burst and equipped Explosive Arrow. Charge Deadshot manually.';
+  // Do not hide a fifth equipped Stigma behind a fixed four-choice hotbar.
+  const activeStigmas=[...new Set(equippedStigmas.filter(Boolean))];
+  const automaticallyUsed=new Set(p.stacks.filter(x=>!x.manual).flatMap(x=>x.skills));
+  const activeManual=activeStigmas.filter(name=>!automaticallyUsed.has(name));
+  p.hotbar=[
+    [['Deadshot'],'Fully charge after Marking Shot Precision','attack'],
+    [['Marking Shot'],'Maintain Precision and reposition manually','utility'],
+    ...activeManual.map(name=>[[name],name==='Griffon Arrow'?
+      'Apply Crimson Flames when the boss can be hit':
+      name==="Vaizel's Authority"||name==='Bow of Blessing'?
+      'Manually align with burst window':'Manual timing / Stigma', 'utility']),
+    [['Arrow Scattershot'],'Manual Stagger follow-up','attack']
+  ].slice(0,8);
+  while(p.hotbar.length<8)p.hotbar.push([[],'Open manual key','utility']);
+  p.rule='Global five-slot Ranger: Marking Shot maintains Precision, E prioritizes Gale/Drill ahead of Tempest, Q uses Snare before equipped Explosive Arrow. Charge Deadshot fully by hand.';
  }else if(cls==='sorcerer'){
   if(isPvpContext(mode)){
    // PvP is reactive: never automate Seal, polymorph, emergency immunity,
