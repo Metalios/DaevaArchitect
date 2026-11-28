@@ -31,7 +31,7 @@
   }
   function safeAccount(raw,cls){
     const result=DEFAULT_ACCOUNT(cls),validSkills=new Set(Object.values(DATA[cls].skills).map(skill=>skill.name));
-    for(const [key,max] of [['mastery',462],['stigma',300],['crystals',570],['azphel',232],['ariel',232],['gearRating',10000],['goalTarget',1000000000],['gearCpTarget',1000000000]])if(raw[key]!==undefined)result[key]=numeric(raw[key],max);
+    for(const [key,max] of [['mastery',462],['stigma',375],['crystals',570],['azphel',232],['ariel',232],['gearRating',10000],['goalTarget',1000000000],['gearCpTarget',1000000000]])if(raw[key]!==undefined)result[key]=numeric(raw[key],max);
     if(PROFILES[cls].kind==='healer'&&raw.goalObserved!==undefined)result.goalObserved=numeric(raw.goalObserved,1000000000);
     result.context=['party','solo','pvp','pvp-arena','pvp-abyss-solo','pvp-abyss-group'].includes(raw.context)?raw.context:'party';
     result.pveObjective=RoleBuildGoals.normalize(cls,
@@ -52,7 +52,7 @@
       raw.boardMode==='custom';
     result.buildMode=raw.buildMode==='custom'||ownedChoices?'custom':'recommended';
     result.leveling={level:clamp(raw.leveling?.level??1,1,45),extraByLevel:{}};
-    for(const [level,extra] of Object.entries(raw.leveling?.extraByLevel||{}))if(/^\d{1,2}$/.test(level)&&Number(level)>=1&&Number(level)<=45&&extra&&typeof extra==='object')result.leveling.extraByLevel[level]={mastery:numeric(extra.mastery,462),stigma:numeric(extra.stigma,300),crystals:numeric(extra.crystals,570)};
+    for(const [level,extra] of Object.entries(raw.leveling?.extraByLevel||{}))if(/^\d{1,2}$/.test(level)&&Number(level)>=1&&Number(level)<=45&&extra&&typeof extra==='object')result.leveling.extraByLevel[level]={mastery:numeric(extra.mastery,462),stigma:numeric(extra.stigma,375),crystals:numeric(extra.crystals,570)};
     const entries=[...DATA[cls].boards,ARIEL[cls],AZPHEL[cls]].flatMap(board=>board.nodes.map(node=>({id:node[0],board:board.name,node}))),byId=new Map(entries.map(entry=>[entry.id,entry]));
     result.obtainedNodes=[...new Set((Array.isArray(raw.obtainedNodes)?raw.obtainedNodes:[]).map(Number).filter(id=>byId.has(id)))].slice(0,500);
     const safeRoute=(values,azphel)=>{
@@ -75,9 +75,9 @@
       result.manualStigma={};
       for(const [name,value] of Object.entries(raw.manualStigma))if(STIGMAS[cls][name])result.manualStigma[name]=clamp(value,0,20);
     }
-    if(Array.isArray(raw.customStigmas)&&raw.customStigmas.length===4&&raw.customStigmas.every(name=>name===null||typeof name==='string'&&STIGMAS[cls][name])&&
+    if(Array.isArray(raw.customStigmas)&&[4,GLOBAL_STIGMA_SLOTS].includes(raw.customStigmas.length)&&raw.customStigmas.every(name=>name===null||typeof name==='string'&&STIGMAS[cls][name])&&
       new Set(raw.customStigmas.filter(Boolean)).size===raw.customStigmas.filter(Boolean).length)
-      result.customStigmas=[...raw.customStigmas];
+      result.customStigmas=[...raw.customStigmas,...Array(GLOBAL_STIGMA_SLOTS-raw.customStigmas.length).fill(null)];
     result.customMacros=typeof CustomMacroEditor!=='undefined'?CustomMacroEditor.sanitizeCollection(raw.customMacros,cls):{};
     result.customSpecialties={};
     for(const [name,choices] of Object.entries(raw.customSpecialties||{})){
