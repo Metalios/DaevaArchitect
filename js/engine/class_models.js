@@ -45,15 +45,15 @@ const ClassCombatModels=(()=>{
    mechanics:'Heart Gore 16 crit resets; Quick Slice 12 Explosion cooldown; Clone and Swift Contract timing; positional back attacks'
   },
   ranger:{
-   offense:['Deadshot','Gale Arrow','Snipe','Tempest Shot','Drill Dart','Burst Arrow'],
+   offense:['Marking Shot','Deadshot','Snipe','Gale Arrow','Drill Dart','Tempest Shot','Burst Arrow'],
    defense:['Vigilant Eye','Wind Vigor','Unyielding Resolve','Revitalization Contract'],
    support:['Focused Eye',"Hunter's Resolve","Hunter's Soul",'Concentrated Fire'],
-   milestones:{Deadshot:[16],Snipe:[12,16],'Gale Arrow':[16],"Vaizel's Authority":[20]},
+   milestones:{'Marking Shot':[8,12,16],Deadshot:[16],Snipe:[12,16],'Gale Arrow':[16],"Vaizel's Authority":[20]},
    burstBuffs:["Vaizel's Authority",'Bow of Blessing'],
-   survivalStigmas:["Mother Nature's Breath",'Bow of Blessing',"Vaizel's Authority",'Supporting Fire'],
-   damageStigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow'],
+   survivalStigmas:["Mother Nature's Breath",'Bow of Blessing',"Vaizel's Authority",'Supporting Fire','Sealing Arrow'],
+   damageStigmas:["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow','Explosive Arrow'],
    evidence:'https://aion2data.com/guides/ranger/pve',
-   mechanics:'Deadshot full charge manual; Snipe cooldown reduction; Gale Arrow 16 cooldown; Vaizel 20 crit-based reductions'
+   mechanics:'Global Nov 25: five Stigmas, Marking Shot 10% Perfect Chance Specialty, manually charged Deadshot, Snipe cooldowns, Bow 90s cooldown and Vaizel Lv20 crit-based reductions'
   },
   sorcerer:{
    offense:['Hellfire','Firestorm','Blaze','Bittercold Wind',"Winter's Shackles",'Flame Arrow','Frost Burst'],
