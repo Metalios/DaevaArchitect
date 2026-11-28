@@ -212,6 +212,15 @@ const PveBuildOptimizer=(()=>{
     }
     const evidence=typeof ClassCombatModels==='undefined'?null:ClassCombatModels.profile(classId);
     const marginal=node=>{
+      // Ranger scores a new connected purchase with the SAME normalised
+      // node/skill model used for the completed board. The generic
+      // scorer previously compared raw +150 percentage units with +1 skill
+      // level, strongly biasing routes toward corners irrespective of DPS.
+      if(classId==='ranger'&&typeof RangerGlobalPolicy!=='undefined'){
+        const next=new Set(chosen);
+        next.add(node[0]);
+        return grade(next)-grade(chosen);
+      }
       let score=0;
       for(const [key,amount] of node[6]){
         if(typeof key!=='number'){score+=amount*(weights.stats[key]??1.5);continue}
@@ -262,7 +271,9 @@ const PveBuildOptimizer=(()=>{
     const roots=new Set(graphs.flatMap(g=>[...g.roots]));
     const mandatory=distinct([...locked].map(Number)).filter(id=>graphs.some(g=>g.nodes.has(id)&&!roots.has(id)));
     const base=weightsFor(baseWeights,classId,context,objective,0,characterLevel);
-    const grade=selected=>scoreState(selected,classData,graphs,mastery,gear,base,skillTargets,classId,objective);
+    const grade=selected=>classId==='ranger'&&typeof RangerGlobalPolicy!=='undefined'
+      ?RangerGlobalPolicy.scoreBoard(classData,selected,mastery,gear,context,objective)
+      :scoreState(selected,classData,graphs,mastery,gear,base,skillTargets,classId,objective);
     let selected=new Set(roots),route=[],spent=0;
     for(const id of mandatory){
       const graph=graphs.find(g=>g.nodes.has(id));
@@ -352,7 +363,8 @@ const PveBuildOptimizer=(()=>{
     return {route:[...seeded,...tail],initialFocus:0,baseCp:null,
       diagnostics:{objective,context,crystals:budget,planned:winner.spent,
         candidates:all.length,evaluations:evaluated,score:finalEvidence,
-        evidence:classId==='sorcerer'?'comparative-sorcerer-combat':'class-specific-mechanics-projection',
+        evidence:classId==='ranger'?'global-ranger-normalized-board-prior':
+          classId==='sorcerer'?'comparative-sorcerer-combat':'class-specific-mechanics-projection',
         sources:PVE_RESEARCH_PRIORS[classId]?.sources||
           (typeof ClassCombatModels!=='undefined'&&ClassCombatModels.profile(classId)
           ?[{url:ClassCombatModels.profile(classId).evidence,region:'Global',reviewed:'2026-10-27',kind:'guide'}]:[])}};
