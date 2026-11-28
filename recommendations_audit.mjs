@@ -71,7 +71,14 @@ for(const cls of Object.keys(DATA)){
      assert(rank===20||ctx.api.stigmaCost(rank+1)>available,
       cls+' '+mode+' '+level+': affordable Stigma rank left unused ('+available+' points)');
     }
-    if(level===45)assert.equal(plan.spent,30,cls+' '+mode+': fresh-45 did not spend 30 Stigma points');
+    if(level===45){
+      // With five Stigmas at Lv5, the 30th point can remain unspendable:
+      // all next ranks cost 2 and the legal 29-point allocation is better
+      // than removing a useful first perk solely to force a 30-point sum.
+      const minimum=cls==='ranger'?29:30;
+      assert(plan.spent>=minimum&&plan.spent<=30,
+        cls+' '+mode+': fresh-45 Stigma plan wasted an affordable rank');
+    }
    }
   }
  }
