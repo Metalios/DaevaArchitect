@@ -78,8 +78,12 @@ try {
  assert.equal(await page.locator('#v2-stigma-list .v2-stigma-card.locked').count(),1);
  await page.evaluate(()=>{account().leveling.level=45;render()});
  assert.equal(await page.locator('#v2-stigma-list [data-v2-open-stigma]').count(),5);
- await page.locator('#v2-stigma-list [data-v2-open-stigma="4"]').click();
- assert.match(await page.locator('#v2-stigma-panel').innerText(),/SLOT 5/);
+ // The character-first dashboard initially keeps its full V2 editor
+ // collapsed. Dispatch its real click handler without needing to scroll an
+ // intentionally hidden panel into view.
+ await page.evaluate(()=>document.querySelector('#v2-stigma-list [data-v2-open-stigma="4"]').click());
+ assert.equal(await page.locator('#v2-stigma-list [data-v2-open-stigma="4"]').getAttribute('aria-expanded'),'true');
+ assert.match(await page.locator('#v2-stigma-panel').textContent(),/SLOT 5/);
  assert.deepEqual(errors,[],errors.join('\n'));
  console.log('PASS Ranger 5-slot Global 45 UI, legacy saved/shared migration, 30-180pt legal ranking, PvE/PvP presets, custom preservation and Lv37 gate.');
 } finally {await browser.close()}
