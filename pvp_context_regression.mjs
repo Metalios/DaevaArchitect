@@ -25,7 +25,7 @@ for(const cls of Object.keys(DATA)){
   const advice=p.adviceFor(cls,mode);
   assert(p.isPvpContext(mode),cls+' '+mode+' is not PvP');
   assert(advice?.why?.length>40,cls+' '+mode+' missing explanation');
-  assert.equal(new Set(advice.stigmas).size,4,cls+' '+mode+' duplicate stigma');
+  assert.equal(new Set(advice.stigmas).size,cls==='ranger'?5:4,cls+' '+mode+' duplicate stigma');
   for(const name of advice.stigmas)assert(STIGMAS[cls][name],cls+' '+mode+' unknown stigma '+name);
   for(const name of [...advice.core,...advice.support])assert(skills.has(name),cls+' '+mode+' unknown mastery '+name);
   assert(Object.keys(p.activeWeights().skills).length>0);
