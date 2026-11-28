@@ -120,8 +120,8 @@ try{
  assert(refreshed,'Arcana changes must refresh cached board recommendations');
  assert(obtainedKept,'Replacing gear must preserve obtained board tiles');
  for(const row of outcomes){
-  assert.equal(row.stigmas.length,4,'Four Global Stigma slots required');
-  assert.equal(new Set(row.stigmas).size,4,'No duplicate Stigmas');
+  assert.equal(row.stigmas.filter(Boolean).length,4,'Templar preset keeps its four researched Stigmas and an empty fifth slot');
+  assert.equal(new Set(row.stigmas.filter(Boolean)).size,4,'No duplicate equipped Stigmas');
   assert(row.stigmas.includes('Grapple')&&row.stigmas.includes('Executing Blade'),
     'A ranged Solo Abyss catch-and-kill bar needs Grapple and Executing Blade');
   assert(row.totalStigma<=row.points&&row.totalMastery<=285);
