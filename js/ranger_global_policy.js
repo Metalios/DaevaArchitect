@@ -102,16 +102,24 @@ const RangerGlobalPolicy=(()=>{
   * At each objective the same scorer grades seed paths, later purchased
   * connected nodes and final candidates; no speculative class-DPS tie break.
   */
+ const BOARD_NODE_INDEX=new WeakMap();
  function scoreBoard(classData,selected,mastery={},gear={},context='party',objective='performance'){
    const chosen=new Set(selected||[]),skills={},stats={};
-   for(const board of classData.boards){
-     for(const n of board.nodes){
-       if(!chosen.has(n[0])||!n[5])continue;
-       for(const [key,amount] of n[6]||[]){
-         const name=typeof key==='number'?classData.skills[key]?.name:null;
-         if(name)skills[name]=(skills[name]||0)+amount;
-         else if(typeof key==='string')stats[key]=(stats[key]||0)+amount;
-       }
+   // Cache node lookups once per class-data object. Repeated board-candidate
+   // scoring otherwise scans all ~376 Ranger tiles for EVERY eligible
+   // frontier node, causing multi-second rerenders at larger crystal budgets.
+   let index=BOARD_NODE_INDEX.get(classData);
+   if(!index){
+     index=new Map(classData.boards.flatMap(b=>b.nodes.map(n=>[n[0],n])));
+     BOARD_NODE_INDEX.set(classData,index);
+   }
+   for(const id of chosen){
+     const n=index.get(id);
+     if(!n||!n[5])continue;
+     for(const [key,amount] of n[6]||[]){
+       const name=typeof key==='number'?classData.skills[key]?.name:null;
+       if(name)skills[name]=(skills[name]||0)+amount;
+       else if(typeof key==='string')stats[key]=(stats[key]||0)+amount;
      }
    }
    const pvp=String(context).startsWith('pvp');
