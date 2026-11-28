@@ -63,7 +63,7 @@ for(const slug of classes){
     assert(JSON.stringify(p.stacks.find(s=>s.key==='E').skills)===JSON.stringify(['Judgment','Shield Smite','Warding Strike','Pummel']),'templar: Judgment stack must include last-row Pummel');
     assert(JSON.stringify(p.stacks.find(s=>s.key==='Q').skills)===JSON.stringify(['Annihilate','Debilitating Smash']),'templar: Q must not steal Pummel casts from Judgment');
   }
-  assert(p.stigmas.length===4&&new Set(p.stigmas).size===4,`${slug}: stigma slots`);
+  assert(p.stigmas.length===(slug==='ranger'?5:4)&&new Set(p.stigmas).size===p.stigmas.length,`${slug}: stigma slots`);
   for(const name of p.stigmas) assert(stigmas[slug][name],`${slug}: missing stigma ${name}`);
   for(const name of Object.keys(specs[slug])) assert(names.has(name),`${slug}: unknown specialty skill ${name}`);
   for(const [name,spec] of Object.entries(specs[slug])){
