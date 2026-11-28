@@ -13,9 +13,9 @@ const ctx={DATA,STIGMAS,SKILL_UNLOCKS:read('skill_unlocks.json'),LEVEL_REWARDS:r
  PROFILES:vm.runInNewContext(scripts('js/profiles.js')+'\nPROFILES'),
  gearSkillLevels:()=>({}),localStorage:{getItem:()=>null},console};
 vm.createContext(ctx);
-vm.runInContext(scripts('js/board_budget.js')+'\n'+lib+'\n'+app.slice(0,app.indexOf('function render(){'))+`
+vm.runInContext(scripts('js/board_budget.js')+'\n'+scripts('js/ranger_global_policy.js')+'\n'+lib+'\n'+app.slice(0,app.indexOf('function render(){'))+`
 globalThis.api={state,account,adviceFor,adviceSpecialtyChoices,SPECIALTY_CONTEXT,activeStigmas,masteryStages,
- stigmaStages,recommendedStigmaAllocation,scheduleLevelingBoardRoute,levelingFutureCrystalBudget,levelingEarnedCrystalsAt,allocate,masteryCost,masteryRankCap,stigmaCost,skillNames,budget,modifiedBuild};
+ stigmaStages,recommendedStigmaAllocation,levelReward,scheduleLevelingBoardRoute,levelingFutureCrystalBudget,levelingEarnedCrystalsAt,allocate,masteryCost,masteryRankCap,stigmaCost,skillNames,budget,modifiedBuild};
 `,ctx);
 let count=0;
 for(const cls of Object.keys(DATA)){
@@ -24,8 +24,8 @@ for(const cls of Object.keys(DATA)){
  for(const mode of ['party','solo','pvp']){
   const advice=ctx.api.adviceFor(cls,mode);
   assert(advice,cls+' '+mode+': missing advice');
-  assert.equal(new Set(advice.stigmas).size,4,cls+' '+mode+': duplicate equipped Stigmas');
-  assert.equal(advice.stigmas.length,4,cls+' '+mode+': Stigma count wrong');
+  assert.equal(new Set(advice.stigmas).size,cls==='ranger'?5:4,cls+' '+mode+': duplicate equipped Stigmas');
+  assert.equal(advice.stigmas.length,cls==='ranger'?5:4,cls+' '+mode+': Stigma count wrong');
   for(const name of [...advice.core,...advice.support])assert(skillNames.has(name),cls+' '+mode+': unknown Mastery skill '+name);
   for(const name of [...advice.stigmas,...advice.stigmaPriority])assert(stigmas.has(name),cls+' '+mode+': unknown Stigma '+name);
   assert(advice.why.length>=30,cls+' '+mode+': rationale missing');
@@ -34,7 +34,7 @@ for(const cls of Object.keys(DATA)){
    const a=ctx.api.account();a.buildMode='recommended';a.boardMode='recommended';a.journey='leveling';a.context=mode;a.leveling.level=level;
    a.manualMastery=null;a.manualStigma=null;a.customStigmas=null;a.customSpecialties={};
    a.gear={};
-   const selected=Array.from(ctx.api.activeStigmas());
+   const selected=Array.from(ctx.api.activeStigmas()).filter(Boolean);
    assert.equal(selected.join('|'),advice.stigmas.join('|'),cls+' '+mode+': incorrect Stigma loadout');
    const names=Array.from(ctx.api.skillNames());
    const m=ctx.api.allocate(ctx.api.masteryStages(),ctx.api.budget('mastery'),ctx.api.masteryCost,names,1,ctx.api.masteryRankCap);
@@ -54,7 +54,7 @@ for(const cls of Object.keys(DATA)){
     const a=ctx.api.account();a.buildMode='recommended';a.boardMode='recommended';a.journey='leveling';a.context=mode;
     a.leveling.level=level;a.manualStigma=null;a.customStigmas=null;
     const {names,allocation:plan}=ctx.api.recommendedStigmaAllocation();
-    const unlocked=Array.from(ctx.api.activeStigmas()).slice(0,ctx.LEVEL_REWARDS[level].slots);
+    const unlocked=Array.from(ctx.api.activeStigmas()).slice(0,ctx.api.levelReward().slots).filter(Boolean);
     assert.deepEqual(Array.from(names),unlocked,cls+' '+mode+' '+level+': locked slot in recommendation');
     assert.deepEqual(Object.keys(plan.levels),unlocked,cls+' '+mode+' '+level+': hidden Stigma rank');
     const actual=unlocked.reduce((total,name)=>{
