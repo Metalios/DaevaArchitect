@@ -1,7 +1,7 @@
 /* AION 2 Global Ranger recommendation policy (Nov 25, 2026).
  * NCSOFT official update: fifth Stigma at Lv45, Bow of Blessing CD 120->90s,
  * Marking Shot Specialty 1 +5% -> +10% Perfect Chance.
- * https://aion2.plaync.com/en-us/board/update/view?articleId=6b0695806b68bef8bae9148e
+ * https://store.steampowered.com/news/app/3393110/view/675138605143818271
  * Sampled real Global Ranger Stigmas on Nov26:
  * https://aion.nerfplz.com/builds/ranger/stigmas/
  * These choices are evidence-weighted starting points, not measured best DPS.
