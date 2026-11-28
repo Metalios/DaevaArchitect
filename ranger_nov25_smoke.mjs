@@ -28,7 +28,7 @@ try {
  const legacy=await page.evaluate(()=>{
    const previous=["Vaizel's Authority",'Bow of Blessing','Supporting Fire','Griffon Arrow'];
    account().customStigmas=[...previous];account().manualStigma={'Bow of Blessing':10};
-   const migration=[...account().customStigmas];
+   const migration=[...account().customStigmas].slice(0,4);
    const imported=DaevaBuildSanitizer.safeAccount({
       buildMode:'custom',boardMode:'custom',customStigmas:previous,
       manualStigma:{"Bow of Blessing":10},stigma:180
