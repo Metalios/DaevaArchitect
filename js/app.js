@@ -1211,6 +1211,13 @@ function model(){
                   stigmaCost,activeStigmas(),0).levels:stigma.levels;
               const build=engineBuild(proposed.levels,boardEffects,futureStigmas,activeStigmas());
              const structuralTie=candidate.score*.0000005;
+             // The generic cross-class combat proxy does not know the actual
+             // marginal contribution of Focused Eye / Hunter passives or
+             // the full Ranger rotation. Rank Ranger board finalists by
+             // the source-backed normalised node model, not fictitious DPS.
+             if(state.class==='ranger'&&typeof RangerGlobalPolicy!=='undefined')
+               return RangerGlobalPolicy.scoreBoard(boardData,candidate.selected,
+                 proposed.levels,gearRanks,a.context,objective);
              if(state.class==='sorcerer'&&sorcererCombatEligible()&&
                  !['survivability','control'].includes(objective)&&
                  !RoleBuildGoals.info(state.class,objective)){
