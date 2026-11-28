@@ -6,9 +6,12 @@ const ALL_BOARD_NAMES = [...BOARD_NAMES,'Ariel','Azphel'];
 // Ascension quest grants one separate Shard when Stigmas unlock at 22.
 // Baseline progression assumes that required Ascension quest is complete.
 const ASCENSION_STIGMA_SHARD = {unlockLevel:22,points:1};
+// Global November 25, 2026: fifth Stigma slot at character level 45.
+const GLOBAL_STIGMA_SLOTS=5;
+const STIGMA_SLOT_UNLOCKS=[22,27,32,37,45];
 const FRESH_45 = {mastery:203,stigma:30,crystals:136};
 const BOARD_UNLOCKS = {Nezekan:12,Zikel:20,Vaizel:30,Triniel:40,Ariel:45,Azphel:45};
-const LEVEL_MILESTONES = [[4,'First point'],[12,'Nezekan'],[20,'Zikel'],[22,'Stigma I'],[23,'Stigma points'],[27,'Stigma II'],[30,'Vaizel'],[32,'Stigma III'],[37,'Stigma IV'],[40,'Triniel'],[45,'Endgame']];
+const LEVEL_MILESTONES = [[4,'First point'],[12,'Nezekan'],[20,'Zikel'],[22,'Stigma I'],[23,'Stigma points'],[27,'Stigma II'],[30,'Vaizel'],[32,'Stigma III'],[37,'Stigma IV'],[40,'Triniel'],[45,'Stigma V / Endgame']];
 // The first purchases during leveling go to skills available and useful in the
 // opening rotation. Higher targets are still limited by SkillAcquireData gates.
 // Verified Global passive-rank exception (2.0.7.0): level 21/23/25 passives
@@ -53,7 +56,7 @@ const LEVELING_MASTERY_NEXT = {
   cleric:['Radiant Recovery','Condemnation',"Earth's Retribution",'Healing Light','Chain of Torment'],
   chanter:['Dark Crush','Onslaught','Recuperation','Spinning Strike','Incandescent Blow']
 };
-const DEFAULT_ACCOUNT = (cls='templar') => ({...FRESH_45,azphel:0,ariel:0,gearRating:0,pveObjective:'performance',context:'party',pvpOpponent:'all',journey:'endgame',endgameContext:'party',levelingContext:'solo',leveling:{level:1,extraByLevel:{}},gear:{},equipment:{},currentRanks:{},buildMode:'custom',manualMastery:{},manualStigma:{},customStigmas:[null,null,null,null],customSpecialties:{},customMacros:{},obtainedNodes:[],boardMode:'custom',customNodes:[],customAzphelNodes:[],customArielNodes:[],titlesOwned:{},faction:'elyos',macroBind:'RMB',quickUse2Bind:'R',goalTarget:['cleric','chanter'].includes(cls)?0:cls==='templar'?60000:100000,goalObserved:0,gearCpTarget:0});
+const DEFAULT_ACCOUNT = (cls='templar') => ({...FRESH_45,azphel:0,ariel:0,gearRating:0,pveObjective:'performance',context:'party',pvpOpponent:'all',journey:'endgame',endgameContext:'party',levelingContext:'solo',leveling:{level:1,extraByLevel:{}},gear:{},equipment:{},currentRanks:{},buildMode:'custom',manualMastery:{},manualStigma:{},customStigmas:Array(GLOBAL_STIGMA_SLOTS).fill(null),customSpecialties:{},customMacros:{},obtainedNodes:[],boardMode:'custom',customNodes:[],customAzphelNodes:[],customArielNodes:[],titlesOwned:{},faction:'elyos',macroBind:'RMB',quickUse2Bind:'R',goalTarget:['cleric','chanter'].includes(cls)?0:cls==='templar'?60000:100000,goalObserved:0,gearCpTarget:0});
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('daeva-architect-all-v1') || localStorage.getItem('aion2-pathfinder-all-v3') || '{}') || {}; } catch (_) {}
 let state = {class:CLASS_ORDER.includes(saved.class)?saved.class:null,accounts:saved.accounts||{},gearView:['inventory','inspect'].includes(saved.gearView)?saved.gearView:null,tab:'overview',board:'Nezekan',preview:FRESH_45.crystals,node:null,titleSearch:'',titleSlot:'all',titleOwnership:'all',titleFaction:'all'};
@@ -63,6 +66,9 @@ function applyTheme(){document.body.dataset.theme=theme;document.querySelectorAl
 function account(){
   if(!state.accounts[state.class])state.accounts[state.class]=DEFAULT_ACCOUNT(state.class);
   const a=state.accounts[state.class];
+  // Preserve legacy four-slot custom configurations without overriding them.
+  if(Array.isArray(a.customStigmas)&&a.customStigmas.length===4)
+    a.customStigmas=[...a.customStigmas,null];
   // Older saved recommendations retain their settings until explicitly changed.
   if(!['custom','recommended'].includes(a.buildMode))
     a.buildMode=a.boardMode==='custom'?'custom':'recommended';
@@ -96,7 +102,7 @@ function setLevelingBudget(key,total){
 function currentLevel(){return isLeveling()?clamp(leveling().level,1,45):45}
 function levelReward(){
   const at=currentLevel(),raw=LEVEL_REWARDS[at];
-  return {...raw,stigma:raw.stigma+
+  return {...raw,slots:at>=45?GLOBAL_STIGMA_SLOTS:raw.slots,stigma:raw.stigma+
     (at>=ASCENSION_STIGMA_SHARD.unlockLevel?ASCENSION_STIGMA_SHARD.points:0)};
 }
 function budget(key){return isLeveling()?levelReward()[key]+(activeLevelingExtra()[key]||0):account()[key]}
@@ -277,8 +283,12 @@ function recommendedStigmas(){
   const standard=profile().stigmas;
   const variants={templar:{solo:['Doom Shield','Noble Armor',"Empyrean Lord's Punishment",'Executing Blade'],pvp:['Noble Armor','Doom Shield','Taunt','Second Skin']},cleric:{solo:['Earth Punishment','Noble Aura','Prayer of Amplification','Light of Protection'],pvp:['Prayer of Amplification','Light of Protection',"Yustiel's Power",'Absolution']},sorcerer:{pvp:['Element Enhancement','Steel Barrier','Soul Freeze','Hibernation']},gladiator:{pvp:["Zikel's Blessing",'Focused Block','Lifestealing Blade','Armor of Balance']},assassin:{pvp:['Evasion Contract','Smoke Bomb','Swift Contract','Illusive Clone']},ranger:{pvp:["Vaizel's Authority",'Mother Nature\'s Breath','Ensnaring Trap','Stealth']},spiritmaster:{pvp:['Summon: Ancient Spirit',"Enhance: Spirit's Benediction",'Seize Magic','Cry of Terror']},chanter:{solo:['Undefeated Mantra','Sprint Mantra','Power of the Storm',"Marchutan's Wrath"],pvp:['Undefeated Mantra','Barrier Spell','Healing Touch','Focused Defense']}};
   const advised=typeof adviceFor==='function'?adviceFor(state.class,account().context,account().pveObjective):null;
-  const result=advised?.stigmas||variants[state.class]?.[account().context]||standard;
-  const baseline=result.length===4&&new Set(result).size===4&&
+  const result=state.class==='ranger'&&typeof RangerGlobalPolicy!=='undefined'
+    ?RangerGlobalPolicy.recommended(account().context,account().pveObjective,
+       account().pvpOpponent||'all')
+    :advised?.stigmas||variants[state.class]?.[account().context]||standard;
+  const baseline=result.length>=4&&result.length<=GLOBAL_STIGMA_SLOTS&&
+    new Set(result).size===result.length&&
     result.every(name=>STIGMAS[state.class]?.[name])?result:standard;
   const a=account(),combat=typeof ClassCombatModels!=='undefined'?
     ClassCombatModels.profile(state.class):null;
@@ -287,7 +297,9 @@ function recommendedStigmas(){
   // An uncalibrated generic Stigma scorer must not erase the deliberate
   // group-vs-Nightmare and balanced-vs-burst-vs-sustain policies. Manual
   // equipment/stigma selections remain authoritative in activeStigmas().
-  if(state.class==='sorcerer'&&!isLeveling()&&!appIsPvpContext(a.context))
+  // Keep Ranger's patch-current sample-based five skills stable until
+  // measured combat data justify displacing an equipped Stigma.
+  if(state.class==='ranger'||state.class==='sorcerer'&&!isLeveling()&&!appIsPvpContext(a.context))
     return baseline;
   if(!combat||typeof JointProgression==='undefined'||isLeveling()||
      a.customStigmas||a.manualStigma||budget('stigma')<30||
@@ -353,9 +365,12 @@ function recommendedStigmas(){
 }
 function activeStigmas(){
   const chosen=account().customStigmas;
-  if(Array.isArray(chosen)&&chosen.length===4&&chosen.every(n=>n===null||!!STIGMAS[state.class]?.[n])&&
+  if(Array.isArray(chosen)&&chosen.length===GLOBAL_STIGMA_SLOTS&&
+    chosen.every(n=>n===null||!!STIGMAS[state.class]?.[n])&&
     new Set(chosen.filter(Boolean)).size===chosen.filter(Boolean).length)return chosen;
-  return account().buildMode==='custom'?[null,null,null,null]:recommendedStigmas();
+  return account().buildMode==='custom'?Array(GLOBAL_STIGMA_SLOTS).fill(null):
+    [...recommendedStigmas(),...Array(GLOBAL_STIGMA_SLOTS).fill(null)]
+      .slice(0,GLOBAL_STIGMA_SLOTS);
 }
 function modifiedBuild(){
   const a=account();
@@ -423,7 +438,7 @@ function stigmaUtility(cls,context,name,rank,order){
  return score;
 }
 function optimizeRecommendedStigmas(names,points,cls=state.class,context=account().context){
- const limit=Math.max(0,Math.min(300,Math.floor(Number(points)||0)));
+ const limit=Math.max(0,Math.min(GLOBAL_STIGMA_SLOTS*stigmaTotal(20),Math.floor(Number(points)||0)));
  const priority=(typeof adviceFor==='function'?adviceFor(cls,context,account().pveObjective):null)?.stigmaPriority||names;
  const costs=Array.from({length:21},(_,rank)=>stigmaTotal(rank));
  let options=new Map([[0,{score:0,ranks:[]}]]);
@@ -530,8 +545,10 @@ function masteryStages(boardSkills=null){
   return available([...first.map(n=>[n,8]),...first.map(n=>[n,10]),...second.map(n=>[n,8]),...second.map(n=>[n,10]),...third.map(n=>[n,8]),...third.map(n=>[n,10])]);
 }
 function stigmaStages(){
-  const s=activeStigmas().slice(0,isLeveling()?levelReward().slots:4);
+  const s=activeStigmas().slice(0,isLeveling()?levelReward().slots:GLOBAL_STIGMA_SLOTS).filter(Boolean);
   const advised=typeof adviceFor==='function'?adviceFor(state.class,account().context,account().pveObjective):null;
+  if(state.class==='ranger'&&typeof RangerGlobalPolicy!=='undefined')
+    return RangerGlobalPolicy.stages(s,account().context,account().pveObjective);
   if(advised){
     const researched=typeof progressionStigmaStages==='function' ? progressionStigmaStages(state.class,account().context,s,advised) : null;
     if(researched)return researched;
@@ -582,8 +599,11 @@ function allocate(stages,budget,costFn,names,base,capFn=null){
 // leveling sequence spends ranks progressively, unlike the endgame
 // breakpoint scorer which may defer intermediate (affordable) ranks.
 function recommendedStigmaAllocation(){
-  const names=activeStigmas().slice(0,isLeveling()?levelReward().slots:4);
+  const names=activeStigmas().slice(0,isLeveling()?levelReward().slots:GLOBAL_STIGMA_SLOTS).filter(Boolean);
   const a=account();
+  if(state.class==='ranger'&&typeof RangerGlobalPolicy!=='undefined')
+    return {names,allocation:allocate(RangerGlobalPolicy.stages(names,a.context,a.pveObjective),
+      budget('stigma'),stigmaCost,names,0)};
   const researchedSoloAbyss=state.class==='templar'&&a.context==='pvp-abyss-solo'&&
     !a.customStigmas&&
     ['Doom Shield','Grapple','Executing Blade','Shield of Protection']
@@ -1326,7 +1346,7 @@ function model(){
         masteryBudget:budget('mastery'),stigmaBudget:budget('stigma'),
         masteryCost,stigmaCost,masteryCap:masteryRankCap,scoreBuild:scoring,
         pinMastery:!!a.manualMastery,
-        pinStigma:!!a.manualStigma||isLeveling()||budget('stigma')<30,
+        pinStigma:state.class==='ranger'||!!a.manualStigma||isLeveling()||budget('stigma')<30,
         maxMasteryEvaluations:appIsPvpContext(a.context)?220:500,
         maxStigmaEvaluations:appIsPvpContext(a.context)?150:350,
         stigmaFloors:state.class==='templar'&&a.context==='pvp-abyss-solo'&&
@@ -1459,7 +1479,7 @@ function renderOverview(m){
   const steps=[`<b>Gear:</b> ${gearCount} / 20 slots recorded. Equip current pieces first; fixed stats, enhancement and rolled skill levels change the final build.`,
     `<b>Daevanion:</b> ${BOARD_NAMES.map(n=>`${n} ${m.boards.perBoard[n]}`).join(' · ')}. ${a.buildMode==='custom'?'Your connected node selections are editable.':'Follow the recommended connected '+(appIsPvpContext(a.context)?'PvP-oriented':'PvE')+' route.'}`,
     `<b>Mastery:</b> ${top.map(n=>`${esc(n)} Lv ${m.mastery.levels[n]||1}`).join(' · ')}. Check specialty unlocks using gear and board bonuses.`,
-    `<b>Stigmas:</b> ${activeStigmas().filter(Boolean).map(n=>`${esc(n)} Lv ${m.stigma.levels[n]||0}`).join(' · ')||'No Stigmas selected'}. ${a.buildMode==='custom'?'Equip up to four Stigmas in the editor.':esc(p.swap)}`,
+    `<b>Stigmas:</b> ${activeStigmas().filter(Boolean).map(n=>`${esc(n)} Lv ${m.stigma.levels[n]||0}`).join(' · ')||'No Stigmas selected'}. ${a.buildMode==='custom'?'Equip up to five Stigmas in the editor.':esc(p.swap)}`,
     `<b>${mode==='healing'?'Healing':'Fight'} priority:</b> ${esc(p.rule)}`];
   if(m.joint&&!m.joint.error){
     const updates=m.joint.trace?.reduce((sum,step)=>sum+(step.changes||0),0)||0;
@@ -1500,7 +1520,7 @@ function renderLevelingOverview(m){
   const band=level<12?'Learn the core loop':level<22?'Build your first board':level<30?'Add Stigmas':level<40?'Expand your kit':'Finish the campaign';
   $('overview-title').textContent=`${p.name} · Level ${level} path`;$('overview-subtitle').textContent=`${solo?'Solo':'Group'} leveling priorities through level 45. Recommendations use skills and systems available at your selected level.`;
   $('leveling-guide').innerHTML=`<div class="leveling-guide-heading"><span class="eyebrow">${solo?'SOLO':'GROUP'} LEVELING · ${esc(band)}</span><h3>${solo?'Keep damage moving and recover between pulls.':'Advance the campaign together and keep roles clear.'}</h3></div><div class="leveling-guide-grid"><div><b>Quest route</b><p>Follow the main story first. Add nearby regional quests and one-time Sealed Dungeon clears when the next chapter needs more EXP or points.</p></div><div><b>${solo?'In combat':'In a party'}</b><p>${solo?'Use your core weave on safe targets, pull a size your defenses and healing can cover, and save escapes for bad pulls.':p.kind==='healer'?'Keep the group alive first, then weave damage when healing is stable.':state.class==='templar'?'Hold enemy attention and face attacks away from allies; use defensive skills for dangerous casts.':'Maintain damage uptime, avoid avoidable hits, and use your control or support when it helps the group.'}</p></div><div><b>Next milestone</b><p>${next?`Level ${next[0]} opens ${esc(next[1])}. Your level-only points will update automatically.`:'Level 45 is ready. Switch to the Level 45 build stage when you finish the campaign.'}</p></div></div>`;
-  const kpis=[['Mastery',`${m.mastery.spent} / ${budget('mastery')}`,`${top[0]||'Core skills'} first`],['Stigma slots',`${r.slots} / 4`,level<22?'First slot at level 22':`${m.stigma.spent} / ${budget('stigma')} points planned`],['Boards open',`${BOARD_NAMES.filter(boardOpen).length} / 4`,`${m.boards.spent} / ${budget('crystals')} crystals planned`],['Next unlock',next?`Lv ${next[0]}`:'Lv 45',next?.[1]||'Move to endgame']];
+  const kpis=[['Mastery',`${m.mastery.spent} / ${budget('mastery')}`,`${top[0]||'Core skills'} first`],['Stigma slots',`${r.slots} / ${GLOBAL_STIGMA_SLOTS}`,level<22?'First slot at level 22':`${m.stigma.spent} / ${budget('stigma')} points planned`],['Boards open',`${BOARD_NAMES.filter(boardOpen).length} / 4`,`${m.boards.spent} / ${budget('crystals')} crystals planned`],['Next unlock',next?`Lv ${next[0]}`:'Lv 45',next?.[1]||'Move to endgame']];
   $('kpis').innerHTML=kpis.map(([label,value,detail])=>`<div class="kpi"><div class="k-label">${esc(label)}</div><strong>${esc(value)}</strong><small>${esc(detail)}</small></div>`).join('');
   const steps=[`<b>Mastery:</b> ${top.length?top.map(n=>`${esc(n)} rank ${m.mastery.levels[n]||1}`).join(' · '):'Skill points start at level 4.'} The Mastery tab shows only skills unlocked by this level.`,`<b>Stigmas:</b> ${r.slots?activeStigmas().slice(0,r.slots).map(n=>`${esc(n)} Lv ${m.stigma.levels[n]||0}`).join(' · '):'First slot unlocks at level 22; first leveling point arrives at 23.'}`,`<b>Daevanion:</b> ${BOARD_NAMES.filter(boardOpen).length?BOARD_NAMES.filter(boardOpen).map(n=>`${n} ${m.boards.perBoard[n]}`).join(' · '):'Nezekan opens at level 12.'} The route uses unlocked boards only.`,`<b>Fight:</b> Hold ${esc(p.weave)} on ${esc(p.weaveKey||'LMB')} with the current-level Macro during safe damage. Use the Rotation & macro tab for unlocked stacks and manual keys.`];
   $('now-steps').innerHTML=steps.map((v,i)=>`<li><span class="step-num">${i+1}</span><span>${v}</span></li>`).join('');
@@ -1574,10 +1594,10 @@ function renderMastery(m){
   }).join('')||(query?`<div class="mastery-empty">No unlocked skills match “${esc(state.masterySearch)}” at level ${currentLevel()}. Clear the search or choose a higher level.</div>`:isLeveling()?`<div class="mastery-empty">No Mastery upgrades are available at level ${currentLevel()}. Mastery points begin at level 4; your unlocked skills start at rank 1.</div>`:'');
 }
 function renderStigma(m){
-  const p=profile(),a=account(),slots=isLeveling()?levelReward().slots:4,selected=activeStigmas().slice(0,slots),mode={party:'Group endgame PvE',solo:'Solo endgame PvE (Nightmare / Ascension)',...PVP_CONTEXT_LABELS}[a.context];$('stigma-spent').textContent=`${m.stigma.spent} / ${budget('stigma')} spent`;$('loadout-title').textContent=isLeveling()?`${p.name} · ${slots} of 4 slots open`:`${p.name} ${mode} bar`;$('loadout-text').textContent=slots?selected.map(n=>n||'Empty slot').join(', ')+'. '+(!isLeveling()&&!appIsPvpContext(a.context)&&state.class==='sorcerer'
+  const p=profile(),a=account(),slots=isLeveling()?levelReward().slots:GLOBAL_STIGMA_SLOTS,selected=activeStigmas().slice(0,slots),mode={party:'Group endgame PvE',solo:'Solo endgame PvE (Nightmare / Ascension)',...PVP_CONTEXT_LABELS}[a.context];$('stigma-spent').textContent=`${m.stigma.spent} / ${budget('stigma')} spent`;$('loadout-title').textContent=isLeveling()?`${p.name} · ${slots} of ${GLOBAL_STIGMA_SLOTS} slots open`:`${p.name} ${mode} bar`;$('loadout-text').textContent=slots?selected.map(n=>n||'Empty slot').join(', ')+'. '+(!isLeveling()&&!appIsPvpContext(a.context)&&state.class==='sorcerer'
     ?(adviceFor(state.class,a.context,a.pveObjective)?.why||p.swap)
     :a.context==='party'?p.swap:'This is a context-specific starting set; compare your live tooltips and matchups.'):'Stigmas open at level 22. The first Stigma point comes at level 23; more slots open at 27, 32 and 37.';
-  $('stigma-heading').textContent=isLeveling()?`Stigmas · ${slots} of 4 slots open`:'Four stigma slots';$('stigma-description').textContent=isLeveling()?'Slots open at levels 22, 27, 32 and 37. Leveling points start at 23.':'Points advance the four equipped choices to their 5, 10, 15 and 20 breakpoints.';
+  $('stigma-heading').textContent=isLeveling()?`Stigmas · ${slots} of ${GLOBAL_STIGMA_SLOTS} slots open`:'Five stigma slots';$('stigma-description').textContent=isLeveling()?'Slots open at levels 22, 27, 32, 37 and 45. Leveling points start at 23.':'Points advance up to five equipped choices to their 5, 10, 15 and 20 breakpoints.';
   $('loadout-tags').innerHTML=selected.map(n=>n?`<span class="tag ${m.stigma.levels[n]>=5?'green':''}">${esc(n)} · Lv ${m.stigma.levels[n]||0}</span>`:'<span class="tag">Empty slot · choose a Stigma</span>').join('');
   $('stigma-grid').innerHTML=selected.map(name=>{if(!name)return '<article class="stigma-card"><h3>Empty Stigma slot</h3><p>Open the Stigma editor to equip a skill.</p></article>';
     const info=STIGMAS[state.class]?.[name],lv=m.stigma.levels[name]||0,perks=info?.perks||{};
