@@ -302,9 +302,9 @@ try{
   // Level 32 has 10 level-up Stigma points plus the required Ascension quest Shard.
   assert.equal(await page.locator('#stigma-input').inputValue(),'11');
   assert.equal(await page.locator('#crystal-input').inputValue(),'84');
-  assert.match(await page.locator('#v2-stigma-status').innerText(),/3\/4 slots/);
+  assert.match(await page.locator('#v2-stigma-status').innerText(),/3\/5 slots/);
   assert.equal(await page.locator('#board-tabs [data-board="Triniel"]').isDisabled(),true);
-  assert.equal(await page.locator('#v2-stigma-list .v2-stigma-card.locked').count(),1);
+  assert.equal(await page.locator('#v2-stigma-list .v2-stigma-card.locked').count(),2);
   await page.locator('#v2-context').selectOption('party');
   assert.equal(await page.locator('#v2-spec-panel').isVisible(),false);
   const overflow=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>{const box=el.getBoundingClientRect(),style=getComputedStyle(el);return style.display!=='none'&&box.right>innerWidth+8&&box.width>0}).sort((a,b)=>b.getBoundingClientRect().right-a.getBoundingClientRect().right).slice(0,8).map(el=>({tag:el.tagName,className:String(el.className).slice(0,90),id:el.id,right:Math.round(el.getBoundingClientRect().right)}))}));
@@ -464,8 +464,8 @@ try{
   await page.locator('#v6-overview').waitFor({state:'visible'});
   assert.equal(await page.locator('#v6-active .v6-skill').count(),8,
     width+': the overview must show eight actual class skill icons');
-  assert.equal(await page.locator('#v6-stigma .v6-stigma-tile').count(),4,
-    width+': Global must show exactly four Stigma slots');
+  assert.equal(await page.locator('#v6-stigma .v6-stigma-tile').count(),5,
+    width+': Global must show exactly five Stigma slots');
   assert.equal(await page.locator('#v6-arcana .v6-arcana-tile').count(),5,
     width+': Global must show exactly five Arcana slots');
   assert.equal(await page.locator('#v6-progress .v6-meter').count(),5,
