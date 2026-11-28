@@ -61,6 +61,7 @@ jobs:
           node templar_pvp_joint_regression.mjs
           node leveling_rotation_audit.mjs
           node ranger_rotation_regression.mjs
+          node ranger_nov25_regression.mjs
           node recommendations_audit.mjs
           node audit_leveling.mjs
           node verify.mjs
@@ -71,6 +72,7 @@ jobs:
           npm install --no-save playwright@1.56.0
           npx playwright install --with-deps chromium
           node custom_first_smoke.mjs
+          node ranger_nov25_smoke.mjs
           node build_library_smoke.mjs
           node character_progression_smoke.mjs
           node visual_engraving_smoke.mjs
