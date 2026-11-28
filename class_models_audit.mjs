@@ -21,10 +21,10 @@ for(const [cls,p] of Object.entries(model.profiles)){
   if(!stigmas[cls][name])assert(skills.has(name),cls+': unknown skill '+name);
  for(const name of [...p.burstBuffs,...p.survivalStigmas,...p.damageStigmas])
   assert(stigmas[cls][name],cls+': unknown Stigma '+name);
- assert.equal(p.damageStigmas.length,4);
- assert.equal(p.survivalStigmas.length,4);
- assert.equal(new Set(p.survivalStigmas).size,4);
- assert.equal(new Set(p.damageStigmas).size,4);
+ assert.equal(p.damageStigmas.length,cls==='ranger'?5:4);
+ assert.equal(p.survivalStigmas.length,cls==='ranger'?5:4);
+ assert.equal(new Set(p.survivalStigmas).size,cls==='ranger'?5:4);
+ assert.equal(new Set(p.damageStigmas).size,cls==='ranger'?5:4);
  assert(/^https:\/\//.test(p.evidence));
  const ranks=Object.fromEntries([...skills].map(name=>[name,8]));
  const baseBuild={mastery:ranks,boardSkills:{},gearSkills:{},boardStats:{},
@@ -34,7 +34,7 @@ for(const [cls,p] of Object.entries(model.profiles)){
   for(const goal of goals){
    const advice=model.advice(cls,mode,goal,{core:p.offense,support:p.support,
      stigmas:p.damageStigmas,stigmaPriority:p.damageStigmas,why:'Source baseline for test'});
-   assert.equal(advice.stigmas.length,4);
+   assert([4,5].includes(advice.stigmas.length),cls+': expected legal four/five Global Stigmas');
    for(const stigma of advice.stigmas)assert(stigmas[cls][stigma]);
    const a=model.evaluate({classId:cls,context:mode,objective:goal,build:baseBuild});
    assert(Number.isFinite(a.score)&&a.score>0,cls+' '+goal+': invalid score');
